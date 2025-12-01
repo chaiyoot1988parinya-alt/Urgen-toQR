@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+    body { 
+        font-family: 'Inter','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; 
+        background:#f0f2f5; 
+        padding:10px; 
+    }
+    .container { 
+        max-width:1200px; 
+        margin:20px auto; 
+        background:#fff; 
+        padding:25px; 
+        border-radius:12px; 
+        box-shadow:0 4px 12px rgba(0,0,0,0.1); 
+    }
+    .header-card { 
+        background:linear-gradient(135deg,#007bff,#0056b3); 
+        color:#fff; 
+        padding:20px; 
+        font-size:1.8rem; 
+        font-weight:700; 
+        text-align:center; 
+        border-radius:10px; 
+        margin-bottom:25px; 
+    }
+    .search-filter-card { 
+        background:#e9f5ff; 
+        padding:20px; 
+        border-radius:8px; 
+        margin-bottom:25px; 
+        border:1px solid #cce5ff; 
+    }
+    .btn-submit { 
+        background:linear-gradient(45deg,#28a745,#218838); 
+        color:#fff; 
+        font-weight:700; 
+        padding:10px 20px; 
+        border-radius:8px; 
+        transition:all 0.3s ease; 
+    }
+    .btn-submit:hover { 
+        box-shadow:0 4px 8px rgba(40,167,69,0.4); 
+        transform:translateY(-1px); 
+    }
+    #alert-message { margin-top:20px; }
+    .table-input { 
+        width:100%; 
+        border:1px solid #ced4da; 
+        border-radius:0; 
+        padding:2px 4px; 
+        font-size:0.8rem; 
+        height:22px; 
+        text-align:center; 
+    }
+
+    /* ✅ หัวตารางทั้งหมดกึ่งกลางทั้งแนวนอนและแนวตั้ง */
+    .table thead th {
+        background-color:#007bff;
+        color:white;
+        position:sticky;
+        top:0;
+        z-index:10;
+        border:1px solid #0056b3;
+        padding:4px 6px;
+        font-size:0.7rem;
+        text-align:center !important;
+        vertical-align:middle !important;
+    }
+
+    .table { 
+        border-collapse:collapse; 
+        width:100%; 
+        table-layout:fixed; 
+    }
+    .table td { 
+        border:1px solid #dee2e6; 
+        padding:2px 4px !important; 
+        font-size:0.7rem; 
+        line-height:1.2; 
+        vertical-align:middle; 
+        text-align:center; 
+        white-space:nowrap; 
+    }
+
+    /* ✅ ปรับความกว้างคอลัมน์ให้เหมาะกับข้อความ */
+    .table th:nth-child(1), .table td:nth-child(1) { width: 19%; white-space: nowrap; } /* รหัสงานขาย */
+    .table th:nth-child(2), .table td:nth-child(2) { width: 19%; white-space: nowrap; } /* รหัสงานติดตาม */
+    .table th:nth-child(3), .table td:nth-child(3) { width: 22%; min-width: 180px; word-break: break-word; text-align: left; } /* ชื่องาน */
+    .table th:nth-child(4), .table td:nth-child(4) { width: 6%; text-align: right; } /* จำนวนตามแผน */
+    .table th:nth-child(5), .table td:nth-child(5) { width: 6%; } /* สถานที่ผลิต white-space: nowrap; } */
+    .table th:nth-child(6), .table td:nth-child(6) { width: 6%; } /* จำนวนที่ส่ง */
+    .table th:nth-child(7), .table td:nth-child(7) { width: 8%; } /* ผู้ส่ง */
+    .table th:nth-child(8), .table td:nth-child(8) { width: 6%; } /* ยอดในสต็อค */
+    .table th:nth-child(9), .table td:nth-child(9) { width: 6%; } /* คลังกลาง */
+    .table th:nth-child(10), .table td:nth-child(10) { width: 6%; min-width: 100px; word-break: break-word; } /* IQA */
+
+    /* ✅ ป้องกันการตัดบรรทัดในรหัสงานและสถานะ */
+    .table td:nth-child(1),
+    .table td:nth-child(2),
+    .table td:nth-child(5),
+    .table td:nth-child(7) {
+      white-space: nowrap;
+    }
+
+    /* ✅ ให้ชื่อชิ้นงานแสดงเต็มที่ */
+    .table td:nth-child(3) {
+      word-break: break-word;
+      text-align: left;
+    }
+</style>
+
+</head>
+<body>
+<div class="container">
+    <div class="header-card">
+        <i class="fas fa-shipping-fast me-3"></i> งานเร่งด่วนประจำวัน
+    </div>
+
+    <div class="search-filter-card">
+        <div class="row gx-3 align-items-end">
+            <div class="col-12 col-md-4 mb-3">
+                <label for="department-select" class="form-label fw-bold">เลือกแผนก (Line)</label>
+                <select id="department-select" class="form-select" onchange="fetchData()">
+                    <option value="" disabled selected>กำลังโหลดแผนก...</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-4 mb-3">
+                <label for="date-select" class="form-label fw-bold">เลือกวันที่</label>
+                <input type="date" id="date-select" class="form-control" onchange="fetchData()">
+            </div>
+            <div class="col-12 col-md-4">
+                <button type="button" class="btn btn-search btn-primary w-100" onclick="fetchData()">
+                    <i class="fas fa-search me-2"></i> ค้นหาข้อมูล
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alert-message"></div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover text-center align-middle" id="data-table">
+            <thead>
+                <tr>
+                    <th>รหัสงานขาย</th>
+                    <th>รหัสงานติดตาม</th>
+                    <th>ชื่องาน</th>
+                    <th>จำนวนตามแผน</th>
+                    <th>สถานที่ผลิต</th>
+                    <th class="bg-success text-white">จำนวนที่ส่ง</th>
+                    <th class="bg-success text-white">ผู้ส่ง</th>
+                    <th class="bg-info text-white">ยอดในสโตร์</th>
+                    <th class="bg-warning text-dark">คลังกลาง</th>        <!-- ✅ เพิ่ม -->
+                    <th class="bg-primary text-white">IQA</th> <!-- ✅ เพิ่ม -->
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="10">กรุณาเลือกแผนกและวันที่เพื่อค้นหาข้อมูล</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-end mt-4">
+        <button type="button" class="btn btn-submit" onclick="submitData()">
+            <i class="fas fa-paper-plane"></i> ส่งงาน
+        </button>
+    </div>
+</div>
+<script>
+// ⚠️ สำคัญมาก: คุณต้องแทนที่ 'YOUR_WEB_APP_URL_HERE' ด้วย URL ที่คุณ Deploy โค้ด GAS นี้เป็น Web App
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxrcwGHL1hGQ3k2hGA5dnNZY__Ng-HtgJuaSr5YD0Q5ckK6vTPGYMiH8QJTePZgqhHw-w/exec'; 
+fetch(WEB_APP_URL, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ action: 'getUniqueDepartments' })
+})
+
+document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('date-select').value = today;
+    loadDepartments();
+});
+
+function showAlert(message, type) {
+    const alertDiv = document.getElementById('alert-message');
+    const msgText = (typeof message === 'object' && message !== null && message.message) ? message.message : message;
+    alertDiv.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
+        <strong>${type === 'danger' ? 'ผิดพลาด: ' : type === 'warning' ? 'แจ้งเตือน: ' : ''}</strong> ${msgText}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>`;
+}
+
+// -------------------------------------------------------------
+// 1. โหลดแผนก (ใช้ FETCH)
+// -------------------------------------------------------------
+async function loadDepartments() {
+    showAlert('กำลังโหลดแผนก...', 'info');
+    
+    try {
+        const response = await fetch(WEB_APP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'getUniqueDepartments' }) 
+        });
+        
+        if (!response.ok) { throw new Error(`HTTP Error Status: ${response.status}`); }
+        
+        const result = await response.json(); // result คือ { status: "...", data: [...] }
+        
+        populateDepartments(result); 
+
+    } catch (error) {
+        showAlert('โหลดแผนกผิดพลาด (Network): ' + (error.message || 'โปรดตรวจสอบการเชื่อมต่อ'), 'danger');
+        const select = document.getElementById('department-select');
+        select.innerHTML = `<option value="" disabled selected>❌ โหลดแผนกไม่สำเร็จ</option>`;
+    }
+}
+
+function populateDepartments(result) { // รับ object {status:..., data: ...}
+    const select = document.getElementById('department-select');
+    select.innerHTML = '';
+    
+    // จัดการข้อผิดพลาดที่ส่งมาจาก Apps Script
+    if (result && result.status === 'error') {
+        showAlert('โหลดแผนกผิดพลาด: ' + result.message, 'danger');
+        return;
+    }
+
+    const departments = result.data; // ดึง array ข้อมูลแผนกออกมา
+    
+    const defaultOption = document.createElement('option');
+    defaultOption.textContent = '-- กรุณาเลือกแผนก --';
+    defaultOption.value = '';
+    defaultOption.selected = true;
+    select.appendChild(defaultOption);
+
+    if (Array.isArray(departments)) {
+        departments.forEach(dept => {
+            if (dept && dept.toString().trim() !== "") {
+                const option = document.createElement('option');
+                option.value = dept;
+                option.textContent = dept;
+                select.appendChild(option);
+            }
+        });
+        showAlert('โหลดแผนกสำเร็จ!', 'success');
+        if (select.options.length > 1) {
+            select.selectedIndex = 1;
+            fetchData();
+        }
+    } else {
+        showAlert('โหลดแผนกสำเร็จ แต่ไม่พบข้อมูลแผนก', 'warning');
+    }
+}
+
+// -------------------------------------------------------------
+// 2. ค้นหาข้อมูล (ใช้ FETCH)
+// -------------------------------------------------------------
+async function fetchData() {
+    const dept = document.getElementById('department-select').value;
+    const date = document.getElementById('date-select').value;
+    if (!dept) { showAlert('กรุณาเลือกแผนกก่อน!', 'warning'); return; }
+    if (!date) { showAlert('กรุณาเลือกวันที่ก่อน!', 'warning'); return; }
+    showAlert('กำลังโหลดข้อมูล...', 'info');
+    
+    const requestBody = {
+        action: 'getFilteredData',
+        department: dept,
+        date: date
+    };
+
+    try {
+        const response = await fetch(WEB_APP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody)
+        });
+        
+        if (!response.ok) { throw new Error(`HTTP Error Status: ${response.status}`); }
+        
+        const result = await response.json();
+        renderTable(result); // result คือ object ที่มี status, message, data
+
+    } catch (error) {
+        showAlert('โหลดข้อมูลผิดพลาด (Network): ' + (error.message || 'โปรดตรวจสอบการเชื่อมต่อ'), 'danger');
+        document.querySelector('#data-table tbody').innerHTML = `<tr><td colspan="10">เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>`;
+    }
+}
+
+function renderTable(result) {
+  const tbody = document.querySelector('#data-table tbody');
+  const loading = document.querySelector('#loading-message');
+  if (loading) loading.style.display = 'none';
+
+  tbody.innerHTML = '';
+
+  // ✅ จัดการ Error / Empty
+  if (!result || result.status === "empty" || result.status === "error") {
+    const message = result.message || 'ไม่พบข้อมูล / เกิดข้อผิดพลาดในการโหลดข้อมูล';
+    const type = result.status === 'error' ? 'danger' : 'warning';
+    tbody.innerHTML = `<tr><td colspan="10">${message}</td></tr>`;
+    showAlert(message, type);
+    return;
+  }
+
+  // ✅ กรณี success
+  const data = result.data;
+  const rows = data.slice(1); // ข้าม header
+
+  // ดัชนีคอลัมน์ (ตามที่คุณกำหนดในโค้ดเดิม)
+  const COL_ROW_INDEX   = 0;
+  const COL_SALE_ID     = 8;
+  const COL_TRACK_ID    = 9;
+  const COL_JOB_NAME    = 10;
+  const COL_QTY_PLAN    = 12;
+  const COL_LOCATION    = 14;
+  const COL_QTY_SHIPPED = 16;
+  const COL_SHIPPER     = 17;
+  const COL_STOCK_QTY   = 13;
+  const COL_IQA_DATA    = 5;
+  const COL_CENSTR_DATA = 3;
+
+  rows.forEach(row => {
+    const sheetRowIndex = row[COL_ROW_INDEX];
+    const saleId        = row[COL_SALE_ID]    || '';
+    const trackId       = row[COL_TRACK_ID]   || '';
+    const jobName       = row[COL_JOB_NAME]   || '';
+    const qtyPlan       = row[COL_QTY_PLAN]   || '';
+    const location      = row[COL_LOCATION]   || '';
+    const shippedQty    = row[COL_QTY_SHIPPED] || '';
+    const shipperName   = row[COL_SHIPPER]    || '';
+    const stockQty      = row[COL_STOCK_QTY]  || '';
+    const iqaQty        = row[COL_IQA_DATA]   || '';
+    const cenStrQty     = row[COL_CENSTR_DATA] || '';
+
+    const rowHtml = `
+      <tr data-sheet-row-index="${sheetRowIndex}">
+        <td>${saleId}</td>
+        <td>${trackId}</td>
+        <td class="text-start">${jobName}</td>
+        <td>${qtyPlan}</td>
+        <td>${location}</td>
+        <td><input type="number" class="table-input qty-input" value="${shippedQty}" data-original-qty="${shippedQty}" /></td>
+        <td><input type="text" class="table-input shipper-input" value="${shipperName}" data-original-shipper="${shipperName}" /></td>
+        <td>${stockQty}</td>
+        <td>${iqaQty}</td>
+        <td>${cenStrQty}</td>
+      </tr>`;
+    tbody.insertAdjacentHTML('beforeend', rowHtml);
+  });
+
+  showAlert(`โหลดข้อมูลสำเร็จ! พบ ${rows.length} รายการ`, 'success');
+}
+
+// -------------------------------------------------------------
+// 3. ส่งข้อมูล (Submit) (ใช้ FETCH)
+// -------------------------------------------------------------
+async function submitData() {
+    const rows = document.querySelectorAll('#data-table tbody tr');
+    const updateData = [];
+    let hasError = false;
+
+    rows.forEach(row => {
+        const qtyInput = row.querySelector('.qty-input');
+        const shipperInput = row.querySelector('.shipper-input');
+        const sheetRowIndex = row.getAttribute('data-sheet-row-index');
+        
+        if (!qtyInput || !shipperInput || !sheetRowIndex) return;
+
+        let newQty = qtyInput.value.trim();
+        let newShipper = shipperInput.value.trim();
+        const originalQty = qtyInput.getAttribute('data-original-qty');
+        const originalShipper = shipperInput.getAttribute('data-original-shipper');
+        
+        // ตรวจสอบว่ามีการเปลี่ยนแปลง
+        if ((String(newQty) !== String(originalQty) || String(newShipper) !== String(originalShipper))) {
+            if (newQty === "" || newShipper === "") {
+                showAlert('กรุณากรอก "จำนวนที่ส่ง" และ "ผู้ส่ง" ให้ครบถ้วนในทุกแถวที่มีการแก้ไข', 'danger');
+                qtyInput.style.borderColor = newQty === "" ? 'red' : '';
+                shipperInput.style.borderColor = newShipper === "" ? 'red' : '';
+                hasError = true;
+                return;
+            } else {
+                qtyInput.style.borderColor = '';
+                shipperInput.style.borderColor = '';
+            }
+
+            updateData.push({ 
+                rowIndex: parseInt(sheetRowIndex), 
+                shippedQty: newQty, 
+                shipperName: newShipper 
+            });
+        }
+    });
+    
+    if (hasError) return;
+    if (updateData.length === 0) { showAlert('ไม่มีข้อมูลที่เปลี่ยนแปลง', 'info'); return; }
+    showAlert('กำลังอัปเดตข้อมูล...', 'info');
+
+    const requestBody = {
+        action: 'updateShippedQuantity',
+        data: updateData
+    };
+
+    try {
+        const response = await fetch(WEB_APP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody)
+        });
+        
+        if (!response.ok) { throw new Error(`HTTP Error Status: ${response.status}`); }
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+            showAlert(result.message, 'success');
+            // โหลดข้อมูลใหม่หลังจากอัปเดตสำเร็จ เพื่ออัปเดตค่า original
+            fetchData(); 
+        } else {
+            showAlert(`การอัปเดตล้มเหลว: ${result.message}`, 'danger');
+            console.error("Apps Script Error Response:", result);
+        }
+
+    } catch (error) {
+        showAlert('ส่งงานผิดพลาด (Network): ' + (error.message || 'โปรดตรวจสอบการเชื่อมต่อ'), 'danger');
+        console.error("Submit Data Error (Network):", error);
+    }
+}
+
+// โหลด Bootstrap JS สำหรับ dismissible alert
+const script = document.createElement('script');
+script.src = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js";
+document.head.appendChild(script);
+
+</script>
+</body>
+</html>
+
+
